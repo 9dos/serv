@@ -1,0 +1,19 @@
+name: build-agent
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Fix comment headers and compile
+        shell: pwsh
+        run: |
+          $p='agent/main.cpp'
+          ((Get-Content $p -Raw) -replace '(?m)^#','//') | Set-Content $p -NoNewline -Encoding UTF8
+          cl /nologo /O2 /std:c++17 /W4 /EHsc /DUNICODE /D_UNICODE /Fe:agent.exe agent\main.cpp winhttp.lib ws2_32.lib shell32.lib user32.lib advapi32.lib
+      - uses: actions/upload-artifact@v4
+        with:
+          name: agent-windows-x64
+          path: agent.exe
