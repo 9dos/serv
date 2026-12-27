@@ -1,0 +1,16 @@
+name: build-rat
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Compile agent.exe
+        shell: cmd
+        run: cl /nologo /O2 /std:c++17 /W4 /EHsc /DUNICODE /D_UNICODE /Fe:agent.exe agent\main.cpp winhttp.lib ws2_32.lib shell32.lib user32.lib advapi32.lib
+      - uses: actions/upload-artifact@v4
+        with:
+          name: agent-windows-x64
+          path: agent.exe
