@@ -12,7 +12,6 @@ jobs:
         with: { python-version: '3.12' }
       - uses: ilammy/msvc-dev-cmd@v1
       - name: Bake webhook
-        if: ${{ secrets.VORTEX_WEBHOOK != '' }}
         env:
           VORTEX_WEBHOOK: ${{ secrets.VORTEX_WEBHOOK }}
         run: |
