@@ -1,0 +1,90 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RAT Panel</title>
+  <style>
+    :root { --bg:#111316; --panel:#191c21; --muted:#8b949e; --text:#e6edf3; --accent:#7ee787; --line:#2d333b; --danger:#ff7b72; }
+    * { box-sizing: border-box; }
+    body { margin:0; font:14px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background:var(--bg); color:var(--text); }
+    header { padding:14px 18px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; }
+    header h1 { margin:0; font-size:16px; font-weight:600; }
+    .muted { color:var(--muted); }
+    .wrap { display:grid; grid-template-columns: 320px 1fr; gap:14px; padding:14px; min-height: calc(100vh - 56px); }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+    .card h2 { margin:0; padding:10px 12px; font-size:13px; border-bottom:1px solid var(--line); color:var(--muted); }
+    .agents { max-height: calc(100vh - 120px); overflow:auto; }
+    .agent { padding:10px 12px; border-bottom:1px solid var(--line); cursor:pointer; }
+    .agent:hover { background:#1f242c; }
+    .agent.active { background:#1f2a22; border-left:3px solid var(--accent); padding-left:9px; }
+    .dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:8px; background:#555; }
+    .dot.on { background:var(--accent); }
+    .dot.off { background:var(--danger); }
+    .main { display:grid; grid-template-rows: auto auto 1fr; gap:14px; }
+    .row { padding:12px; display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    input, select { background:#0f1115; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:9px 10px; font:inherit; }
+    input[type="text"] { flex:1; min-width:220px; }
+    button { background:#21262d; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:9px 12px; font:inherit; cursor:pointer; }
+    button:hover { border-color:#555; }
+    button.primary { background:#1f6f43; border-color:#2a8a55; }
+    .quick { padding:0 12px 12px; display:flex; gap:8px; flex-wrap:wrap; }
+    .out { margin:0; padding:12px; height: calc(100vh - 320px); overflow:auto; white-space:pre-wrap; word-break:break-word; }
+    .small { font-size:12px; }
+    .status { padding:0 12px 12px; color:var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Web RAT Panel</h1>
+    <div class="muted small">polling C2 · select an agent · send tasks</div>
+  </header>
+  <div class="wrap">
+    <div class="card">
+      <h2>Agents</h2>
+      <div id="agents" class="agents"></div>
+    </div>
+    <div class="main">
+      <div class="card">
+        <h2>Task</h2>
+        <div class="row">
+          <select id="cmd">
+            <option value="ping">ping</option>
+            <option value="sysinfo">sysinfo</option>
+            <option value="pwd">pwd</option>
+            <option value="ls">ls</option>
+            <option value="cd">cd</option>
+            <option value="shell" selected>shell</option>
+            <option value="ps">ps</option>
+            <option value="kill">kill</option>
+            <option value="download">download (agent file path)</option>
+            <option value="upload">upload (local file -> agent path)</option>
+            <option value="exit">exit</option>
+          </select>
+          <input id="args" type="text" placeholder="args (e.g. whoami, C:\, 1234, C:\file.txt)" />
+          <button class="primary" id="send">Send</button>
+        </div>
+        <div class="quick">
+          <button data-quick="sysinfo">sysinfo</button>
+          <button data-quick="pwd">pwd</button>
+          <button data-quick="ls" data-args=".">ls .</button>
+          <button data-quick="shell" data-args="whoami">whoami</button>
+          <button data-quick="shell" data-args="ipconfig /all">ipconfig</button>
+          <button data-quick="ps">ps</button>
+        </div>
+        <div class="row" style="padding-top:0">
+          <input id="uploadPath" type="text" placeholder="upload dest path on agent (e.g. C:\Users\Public\file.txt)" />
+          <input id="uploadFile" type="file" />
+          <button id="uploadBtn">Upload file</button>
+        </div>
+        <div id="status" class="status small">No agent selected.</div>
+      </div>
+      <div class="card">
+        <h2>Output</h2>
+        <pre id="out" class="out"></pre>
+      </div>
+    </div>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
